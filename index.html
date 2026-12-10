@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>구름멍</title>
+<script>/* 첫 화면 색: JS를 다 받기 전에도 하늘색을 미리 맞춰 둠(밤에 켰는데 낮 하늘색이 번쩍이지 않게).
+   지난번에 그린 하늘색이 30분 안이면 그대로, 아니면 지금 시각으로 낮·노을·밤 중 대략 */
+try{const b=JSON.parse(localStorage.getItem('sky:bg')||'null'),n=new Date(),m=n.getHours()*60+n.getMinutes(),
+  near=t=>Math.abs(m-t)<=40,P={day:['rgb(38,112,196)','rgb(92,160,224)','rgb(176,212,240)'],dusk:['rgb(46,58,120)','rgb(196,128,134)','rgb(250,190,138)'],night:['rgb(5,9,24)','rgb(12,20,46)','rgb(28,40,72)']},
+  ok=b&&(b.fx||Date.now()-b.t<18e5),c=ok?b.c:near(450)||near(1040)?P.dusk:m>450&&m<1040?P.day:P.night;
+  document.documentElement.style.setProperty('--bg',`linear-gradient(${c[0]},${c[1]} 60%,${c[2]})`);
+  if(ok?b.n:c===P.night)document.documentElement.dataset.night=1}catch(e){}</script>
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +38,7 @@
 <script defer src="js/main.js"></script>
 </head>
 <body>
+<script>if(document.documentElement.dataset.night)document.body.classList.add('night')   // 밤이면 버튼·카드도 처음부터 밤 색으로</script>
 <canvas id="sky"></canvas>
 <canvas id="cl" aria-label="누워서 올려다본, 구름이 흘러가는 하늘"></canvas>
 <svg class="tree" id="tree" viewBox="0 0 420 300" aria-hidden="true"></svg>

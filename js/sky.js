@@ -45,6 +45,7 @@ function drawSky(){
   gr.addColorStop(0,rgba(gl,gl[3]));gr.addColorStop(1,rgba(gl,0));sx.fillStyle=gr;sx.fillRect(0,0,W,H);
   document.body.classList.toggle('night',P.star>.5);
   for(const k of['leaf','leaf2','leaf3','bark'])document.documentElement.style.setProperty('--'+k,rgb(P[k]));
+  store.set('bg',{t:Date.now(),fx:S.time!=='auto',c:P.s.map(rgb),n:P.star>.5});   // 다음에 켤 때 JS가 뜨기 전 첫 화면 색(index.html 맨 위 스크립트가 씀)
 }
 
 /* ---------- 구석의 흐릿한 나뭇가지 ---------- */
