@@ -9,7 +9,7 @@ function sync(){
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===S.time);
   for(const b of $('treeSeg').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.tree);
   document.body.classList.toggle('notree',!S.tree);
-  const lv=isLive();$('live').classList.toggle('dim',lv);$('live').textContent=lv?'✓ 실제 날씨':'↺ 실제 날씨';   // 이미 실제 날씨면 흐리게, 직접 바꿨으면 진하게
+  $('liveRow').hidden=isLive();   // 직접 바꾼 게 있을 때만 '↺ 실제 날씨' 버튼이 보임
   $('vol').value=A.vol;$('volo').textContent=Math.round(A.vol*100)+'%';$('vfx').value=A.vfx;$('vfxo').textContent=Math.round(A.vfx*100)+'%';
 }
 function info(){

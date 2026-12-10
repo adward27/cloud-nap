@@ -76,7 +76,7 @@ try{const b=JSON.parse(localStorage.getItem('sky:bg')||'null'),n=new Date(),m=n.
     <p class="msg" id="msg" aria-live="polite"></p>
 </div>
 <div class="sheet glass ui" id="sheet" role="dialog" aria-label="설정">
-  <div class="row"><button class="glass live" id="live" title="실제 날씨로 되돌리기" aria-label="실제 날씨로 되돌리기">↺ 실제 날씨</button></div>
+  <div class="row" id="liveRow"><button class="glass live" id="live" title="실제 날씨로 되돌리기" aria-label="실제 날씨로 되돌리기">↺ 실제 날씨</button></div>
   <div class="row"><label for="cv">구름 양 <output id="cvo"></output></label><input type="range" id="cv" min="0" max="100"></div>
   <div class="row"><label for="ws">바람 세기 <output id="wso"></output></label><input type="range" id="ws" min="0" max="15" step="0.5"></div>
   <div class="row"><label for="wd">바람 방향 <output id="wdo"></output></label><input type="range" id="wd" min="0" max="359"></div>
