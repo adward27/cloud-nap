@@ -578,6 +578,6 @@ const DEX=[
   {id:'hotair',name:'열기구',min:50,desc:'바람을 따라 떠올라 점점 멀어지는 열기구. 가끔 버너 소리가 나요. 아주 가끔 태극기 열기구도 와요.',make:mkHotair,icon:g=>hotair(g,60,32,22,0,38,HCOL[1],false)},
   {id:'ufo',name:'UFO',min:70,desc:'아주 가끔… 정말 아주 가끔 나타나요.',w:.3,make:mkUfo,icon:g=>ufo(g,60,45,80,.3)},
   {id:'aurora',name:'오로라',min:180,night:1,desc:'아주 높은 하늘에 걸린 빛의 커튼. 나올 때마다 색감과 개수가 달라요.',cond:'밤에만',when:()=>P.star>.5,w:.15,make:()=>mkAurora(),dark:true,
-    icon:g=>{g.fillStyle='#101833';g.fillRect(0,0,120,90);for(let x=0;x<120;x+=2){const u=x/120,y=62+8*Math.sin(u*6)+4*Math.sin(u*17),h=34+14*Math.sin(u*9),f=.5+.5*Math.sin(u*40);
+    icon:g=>{for(let x=0;x<120;x+=2){const u=x/120,y=62+8*Math.sin(u*6)+4*Math.sin(u*17),h=34+14*Math.sin(u*9),f=.5+.5*Math.sin(u*40);
       const gr=g.createLinearGradient(0,y,0,y-h);gr.addColorStop(0,`rgba(120,255,170,${.3+.6*f})`);gr.addColorStop(.6,`rgba(150,110,255,${.25*f})`);gr.addColorStop(1,'rgba(190,120,255,0)');g.fillStyle=gr;g.fillRect(x,y-h,2.2,h)}}}
 ];
