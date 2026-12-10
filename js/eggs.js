@@ -46,7 +46,7 @@ const EGGS=[   // 하늘 도감 순서(풍선→종이비행기→연→별똥�
 ];
 let eggs=new Set(store.get('eggs',[]));
 function egg(id){if(eggs.has(id))return;eggs.add(id);store.set('eggs',[...eggs]);
-  const e=EGGS.find(x=>x.id===id);toast(`이스터에그 발견! · ${e.name}`);sfx('unlock',null,syn.unlock,.7)}
+  const e=EGGS.find(x=>x.id===id);toast(`이스터에그 발견! · ${e.name}`,{tab:'egg',id});sfx('unlock',null,syn.unlock,.7)}
 
 /* --- 켜둔 시간 세기와 등장 예약 --- */
 let watch=+store.get('watch',0)||0,nextAt=watch+360+R_()*120,nextShape=watch+SHAPE_CLOUD_EVERY,nextSeason=watch+300;
@@ -69,13 +69,26 @@ const isOpen=d=>DEX_TEST||got.has(d.id)||watch>=d.min*60;
 const canShow=d=>!d.when||d.when();
 function spawn(d){actors.push(d.make())}
 function fmtTime(sec){const h=sec/3600|0,m=(sec%3600)/60|0;return h?`${h}시간 ${m}분`:`${m}분`}
-const toastEl=$('toast');let toastT;
-function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('show'),4500)}
+const toastEl=$('toast');let toastT,toastGo=null;
+// 알림 띄우기. go({tab,id})를 같이 주면 '발견' 알림 — 누르면 도감의 그 카드로 바로 감
+function toast(t,go){toastEl.textContent=t;toastGo=go||null;toastEl.classList.toggle('go',!!go);toastEl.tabIndex=go?0:-1;
+  if(go)toastEl.title='눌러서 도감에서 보기';else toastEl.removeAttribute('title');
+  toastEl.classList.add('show');clearTimeout(toastT);toastT=setTimeout(hideToast,4500)}
+function hideToast(){toastEl.classList.remove('show','go');toastGo=null;toastEl.tabIndex=-1}
+function goToast(e){e.stopPropagation();const g=toastGo;
+  if(!g||penOn||pe.on||document.body.classList.contains('framing'))return;   // 꾸미는 중·사진 고르는 중엔 화면을 바꾸지 않음
+  clearTimeout(toastT);hideToast();
+  if(pvEl.classList.contains('open'))closePhoto();
+  dexTab=g.tab;openDex(true);   // 그 탭으로 도감 열기(열면서 다시 그림)
+  dexFlash={kind:g.tab,id:String(g.id),until:performance.now()+2400};renderDex();   // 찾은 카드는 잠깐 반짝(도감이 5초마다 다시 그려져도 유지)
+  $('grid').querySelector('.entry.found')?.scrollIntoView({block:'center',behavior:'smooth'})}
+toastEl.addEventListener('click',goToast);
+toastEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goToast(e)}});
 setInterval(()=>{
   if(document.hidden)return;
   const before=watch;watch++;
   if(watch%10===0)store.set('watch',watch);
-  for(const d of DEX)if(!got.has(d.id)&&watch>=d.min*60){got.add(d.id);store.set('got',[...got]);toast(`도감이 열렸어요 · ${d.name}`);sfx('unlock',null,syn.unlock,.6);if(canShow(d))spawn(d)}
+  for(const d of DEX)if(!got.has(d.id)&&watch>=d.min*60){got.add(d.id);store.set('got',[...got]);toast(`도감이 열렸어요 · ${d.name}`,{tab:'sky',id:d.id});sfx('unlock',null,syn.unlock,.6);if(canShow(d))spawn(d)}
   if(watch>=nextAt){
     nextAt=watch+360+R_()*120;
     const pool=DEX.filter(d=>isOpen(d)&&canShow(d));

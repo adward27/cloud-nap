@@ -1,20 +1,22 @@
 /* 구름멍 — 도감 화면 */
 /* --- 도감 화면 --- */
 const dexEl=$('dex');
-let dexTab='sky';
+let dexTab='sky',dexFlash=null;   // dexFlash: 알림을 눌러 찾아온 카드(잠깐 반짝)
 const iconCache={};
 function card(kind,id,open,name,status,draw,dark){
   const b=document.createElement('button');b.className='entry'+(dark?' dark':'');b.dataset.kind=kind;b.dataset.id=id;b.disabled=!open;
   const c=document.createElement('canvas');c.width=120;c.height=90;const g=c.getContext('2d');draw(g,open);
   if(!open){g.globalCompositeOperation='source-atop';g.fillStyle=dark?'#000':'#1b2230';g.fillRect(0,0,120,90)}
   const nm=document.createElement('b');nm.textContent=open?name:'???';const st=document.createElement('small');st.textContent=status;
-  b.append(c,nm,st);return b;
+  b.append(c,nm,st);
+  if(dexFlash&&dexFlash.kind===kind&&dexFlash.id===String(id)&&performance.now()<dexFlash.until)b.classList.add('found');
+  return b;
 }
 // 도감 안내: 탭마다 처음 열 때 한 번만 위쪽에 보여 주고, ×를 누르면 다시 안 나옴
 const DEX_TIPS={
   sky:['하늘 친구들','화면을 켜 둔 시간이 쌓이면 하나씩 열려요. 열린 친구는 가끔 하늘에 저절로 나타나고, 카드를 누르면 바로 불러올 수 있어요.'],
   cloud:['구름','가끔 동물이나 하트·별 모양 구름이 지나가요. 지나갈 때 눌러야 모여요. 펜으로 꾸며 찍은 사진도 여기 모이고, 누르면 그 구름이 다시 떠요.'],
-  scene:['풍경','날씨·계절은 처음엔 자동(지금 실제 날씨·계절)이에요. 카드를 누르면 켜지고, 켜진 카드를 다시 누르면 꺼져요. 지역 카드의 \'실제 날씨 적용\'을 누르면 다시 자동으로 돌아가요. 하늘빛은 켜면 시간대도 그 하늘에 맞춰 바뀌어요.'],
+  scene:['풍경','날씨·계절은 처음엔 자동(지금 실제 날씨·계절)이에요. 카드를 누르면 켜지고, 켜진 카드를 다시 누르면 꺼져요. 설정의 \'↺ 실제 날씨\'를 누르면 다시 자동으로 돌아가요. 하늘빛은 켜면 시간대도 그 하늘에 맞춰 바뀌어요.'],
   egg:['이스터에그','숨겨진 행동은 직접 해 봐야, 숨겨진 우연은 가끔 확률로, 숨겨진 조건은 조건이 맞으면 꼭 일어나요. 한 번 보면 기록되고, 그다음부터는 눌러서 다시 볼 수 있어요.']};
 let tipsSeen=new Set(store.get('tipsSeen',[]));
 function showTip(){const t=DEX_TIPS[dexTab],on=t&&!tipsSeen.has(dexTab);$('dexTip').hidden=!on;if(on){$('dexTipT').textContent=t[0];$('dexTipB').textContent=t[1]}}

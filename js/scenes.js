@@ -197,7 +197,7 @@ const SCENES=[
 let scenes=new Set(store.get('scenes',[]));
 function checkScenes(){if(S.live&&S.wx==='rain')store.set('lastRain',Date.now());
   for(const id of['starry','pink'])if(scenes.has(id)&&!SCENES.find(x=>x.id===id).got()){scenes.delete(id);store.set('scenes',[...scenes])}   // 예전 조건으로 열렸던 건 새 조건(밤 친구 모두·이스터에그 모두)이 될 때까지 다시 잠금
-  for(const sc of SCENES)if(!sc.always&&sc.grp==='하늘빛'&&!scenes.has(sc.id)&&sc.got()){scenes.add(sc.id);store.set('scenes',[...scenes]);toast(`풍경 도감에 기록했어요 · ${sc.name}`);sfx('unlock',null,syn.unlock,.6)}}
+  for(const sc of SCENES)if(!sc.always&&sc.grp==='하늘빛'&&!scenes.has(sc.id)&&sc.got()){scenes.add(sc.id);store.set('scenes',[...scenes]);toast(`풍경 도감에 기록했어요 · ${sc.name}`,{tab:'scene',id:sc.id});sfx('unlock',null,syn.unlock,.6)}}
 // 풍경 고르기: 하나만 켜짐. 켜 두면 끄거나 다른 걸 고를 때까지 계속(새로 켜도 유지)
 // 날씨 하나 + 계절 하나를 따로 고를 수 있음(예: 비 + 여름)
 // 기본은 '자동': 날씨는 지금 실제 날씨, 계절은 지금 계절이 저절로 골라져 있음. 카드를 누르면 그걸로 직접 고정, 고정한 카드를 다시 누르면 자동으로 돌아감
@@ -218,7 +218,7 @@ function pickScene(id){const sc=SCENES.find(x=>x.id===id);
   const w=sc.grp==='날씨',k=w?'sceneW':'sceneS',showing=(w?effW():effS())===id;   // 지금 보이는 카드를 누르면 끄고, 아닌 카드를 누르면 그걸 켬
   S[k]=showing?'off':id;store.set(k+'2',S[k]);
   applyScene();liveWeather();
-  toast(S[k]==='off'?`${sc.grp} 꺼짐 · 지역 카드의 '실제 날씨 적용'을 누르면 다시 자동으로`:`${sc.grp} 켜짐 · ${sc.name}`)}
+  toast(S[k]==='off'?`${sc.grp} 꺼짐 · 설정의 '↺ 실제 날씨'를 누르면 다시 자동으로`:`${sc.grp} 켜짐 · ${sc.name}`)}
 // 하늘빛 바꾸기: 켜면 그 하늘에 맞는 시간대로(처음 켤 때의 시간대는 기억), 끄면 원래 시간대로. keepTime이면 시간대는 그대로(시간대를 직접 바꿔서 꺼질 때)
 function setL(id,keepTime){const was=S.sceneL;S.sceneL=id;store.set('sceneL',id);
   if(!keepTime){if(id){if(!was)store.set('timePrev',S.time);S.time=SCENES.find(x=>x.id===id).time}else{S.time=store.get('timePrev',null)||'auto';store.set('timePrev',null)}store.set('time',S.time)}

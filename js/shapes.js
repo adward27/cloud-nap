@@ -77,7 +77,7 @@ function mkShapeCloud(id,o={}){
       return[[0,0],[5,0],[-5,0],[0,5],[0,-5]].some(([a,b])=>hitG.isPointInPath(path,ux+a,uy+b))},
     shown(){return t<tapUntil},showTap(){tapUntil=t+4},
     poke(){if(shapeClouds.has(id))return;shapeClouds.add(id);store.set('clouds',[...shapeClouds]);pop=1.2;
-      toast(`구름 도감에 기록했어요 · ${SHAPES.find(s=>s.id===id).name}`);sfx('unlock',null,syn.unlock,.6)},
+      toast(`구름 도감에 기록했어요 · ${SHAPES.find(s=>s.id===id).name}`,{tab:'cloud',id});sfx('unlock',null,syn.unlock,.6)},
     draw(g){const w=ww();g.globalAlpha=al();g.drawImage(spr,x-w/2,y-w/2,w,w);g.globalAlpha=1},
     drawTop(g){const w=ww(),k=.3*hv+(pop>0?.4*pop/1.2:0),sa=al()*k;                        // 실루엣 진하기 .3 (기록하는 순간 한 번 더 진해짐)
       if(sa>.005){g.globalAlpha=sa;g.drawImage(sil,x-w/2,y-w/2,w,w);g.globalAlpha=1;

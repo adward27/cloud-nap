@@ -110,6 +110,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-of
 .sheet.open{display:block}
 @media(max-width:600px){.sheet{top:72px;bottom:auto;left:max(16px,env(safe-area-inset-left));right:auto;max-height:calc(100vh - 200px)}}
 .row{margin:0 0 14px}
+.row>.live{width:100%;min-height:40px;font-size:15px;transition:opacity .3s}.row>.live.dim{opacity:.5}   /* 실제 날씨 그대로면 흐리게 */
 .row>label,.row>span{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin-bottom:4px}
 output{color:var(--soft);white-space:nowrap}
 input[type=range]{width:100%;height:28px;accent-color:var(--acc);margin:0}
@@ -152,6 +153,9 @@ body.night .entry{background:rgba(255,255,255,.08)}
 .entry:disabled{cursor:default;opacity:.85}
 .toast{position:fixed;z-index:6;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-140%);padding:10px 18px;border-radius:22px;font-size:15px;transition:transform .5s,opacity .5s;white-space:nowrap}
 .toast{opacity:0;pointer-events:none}.toast.show{transform:translate(-50%,0);opacity:1}
+.toast.go{pointer-events:auto;cursor:pointer}.toast.go::after{content:'  ›';opacity:.65;white-space:pre}   /* 발견 알림: 누르면 도감으로 */
+@media(hover:hover){.toast.go:hover{filter:brightness(1.1)}}
+.entry.found{animation:found 1.1s ease-in-out 2}@keyframes found{50%{transform:scale(1.05);box-shadow:0 0 0 3px var(--acc),0 0 22px var(--acc)}}
 body.wall .toast,body.wall .dex{display:none}
 @media(max-width:600px){#fs{display:none}.toast{top:auto;bottom:150px;transform:translate(-50%,300%)}}
 .grid .sec.warn{color:var(--acc);animation:secWarn .45s ease}
