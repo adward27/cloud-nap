@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구름멍</title>
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky"></canvas>
+<canvas id="cl" aria-label="누워서 올려다본, 구름이 흘러가는 하늘"></canvas>
+<svg class="tree" id="tree" viewBox="0 0 420 300" aria-hidden="true"></svg>
+<div class="vig"></div>
+
+<div class="card glass ui" id="card" role="button" tabindex="0" aria-expanded="false" aria-controls="placeBox" title="지역 바꾸기">
+  <div class="ttlrow"><h1 id="ttl">서울 하늘</h1><svg class="pin" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.4-6-10.5a6 6 0 0 1 12 0C18 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg></div>
+  <p id="now">구름 40% · 서북서풍 3.0m/s</p>
+  <p class="src" id="src">예시 하늘 · 날씨 불러오는 중</p>
+</div>
+<div class="penbar" id="penbar" role="toolbar" aria-label="펜 도구">
+  <div class="tool" id="penTool"><button data-k="p" aria-pressed="true">펜</button><button data-k="c" aria-pressed="false">크레파스</button></div>
+  <div class="cols" id="penCols"></div>
+  <div class="pp" id="pp" role="dialog" aria-label="색 고르기"><canvas id="ppSV" width="220" height="140"></canvas><canvas id="ppH" width="220" height="16"></canvas>
+    <div class="ppr"><span id="ppPrev"></span><button class="glass" id="ppAdd">팔레트에 추가</button></div></div>
+  <button class="glass" id="penSize">보통</button><button class="glass" id="penUndo">되돌리기</button><button class="glass" id="penShot">찰칵</button><button class="glass" id="penDone">완료</button><button class="glass" id="peSave" hidden>저장</button><button class="glass" id="peCancel" hidden>취소</button>
+</div>
+<div class="crop" id="crop" role="dialog" aria-label="사진 틀 맞추기">
+  <div class="cr" id="cropR"><i id="cropH" aria-label="크기 조절"></i></div>
+  <p class="cropTip">틀을 끌어서 옮기고, 오른쪽 아래 점으로 크기를 맞춰요</p>
+  <div class="cropBar"><input id="cropTitle" class="ttl" maxlength="30" placeholder="제목 (선택)" aria-label="사진 제목"><button class="glass" id="cropCancel">취소</button><button class="glass" id="cropAll">크게</button><button class="glass" id="cropOk">저장</button></div>
+</div>
+<div class="btns ui">
+  <button class="glass" id="adj" aria-expanded="false" aria-controls="sheet">설정</button>
+  <button class="glass" id="dexBtn" aria-expanded="false" aria-controls="dex">도감</button>
+  <button class="glass" id="hid">숨기기</button>
+  <button class="glass" id="fs">전체화면</button>
+  <button class="glass" id="pen" aria-pressed="false">꾸미기</button>
+  <button class="glass" id="snd" aria-pressed="false">소리</button>
+</div>
+
+<div class="place glass ui" id="placeBox" role="dialog" aria-label="지역 바꾸기">
+  <p class="ptitle">어느 하늘을 볼까요?</p>
+    <div class="line"><div class="search"><input id="q" placeholder="예: 부산, 강릉" autocomplete="off" aria-label="지역 이름" enterkeyhint="search"><button id="go" aria-label="찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></div><button class="glass" id="me">내 위치</button></div>
+    <div class="line"><button class="glass" id="live">실제 날씨 적용</button></div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+</div>
+<div class="sheet glass ui" id="sheet" role="dialog" aria-label="설정">
+  <div class="row"><label for="cv">구름 양 <output id="cvo"></output></label><input type="range" id="cv" min="0" max="100"></div>
+  <div class="row"><label for="ws">바람 세기 <output id="wso"></output></label><input type="range" id="ws" min="0" max="15" step="0.5"></div>
+  <div class="row"><label for="wd">바람 방향 <output id="wdo"></output></label><input type="range" id="wd" min="0" max="359"></div>
+  <div class="row"><label for="sp">흐름 빠르기 <output id="spo"></output></label><input type="range" id="sp" min="0.25" max="3" step="0.25"></div>
+  <div class="row"><span>시간대</span>
+    <div class="seg" id="seg"><button class="glass" data-t="auto">자동</button><button class="glass" data-t="day">낮</button><button class="glass" data-t="night">밤</button></div>
+  </div>
+  <div class="row"><label for="vol">배경 소리 (바람·풀잎) <output id="volo"></output></label><input type="range" id="vol" min="0" max="1" step="0.05"></div>
+  <div class="row"><label for="vfx">효과음 <output id="vfxo"></output></label><input type="range" id="vfx" min="0" max="1" step="0.05"></div>
+  <div class="row"><span>나뭇가지</span>
+    <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="treeSeg"><button class="glass" data-v="1">보이기</button><button class="glass" data-v="0">숨기기</button></div>
+  </div>
+  <p class="note" id="note">구름 양·바람은 <a href="https://open-meteo.com/">Open-Meteo</a> 실시간 날씨에서 가져와요. 슬라이더를 움직이면 직접 고른 값으로 바뀌어요. 다시 실제 날씨로 보려면 왼쪽 아래 지역 카드에서 '실제 날씨 적용'.</p>
+</div>
+
+<div class="dex glass" id="dex" role="dialog" aria-label="하늘 도감">
+  <div class="dexhead"><h2>하늘 도감</h2><button class="glass" id="dexClose">닫기</button></div>
+  <div class="dtabs" id="dexTabs"><button class="glass" data-tab="sky">하늘 친구들</button><button class="glass" data-tab="cloud">구름</button><button class="glass" data-tab="scene">풍경</button><button class="glass" data-tab="egg">이스터에그</button></div>
+  <p class="dexsum" id="dexSum"></p>
+  <div class="tip" id="dexTip" hidden><b id="dexTipT"></b><span id="dexTipB"></span><button class="glass" id="dexTipX" aria-label="안내 닫기">×</button></div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+</div>
+<div class="toast glass" id="toast" role="status"></div>
+<div id="beamGlow" aria-hidden="true"></div>
+<div class="pe" id="pe" role="dialog" aria-label="사진 다시 꾸미기"><canvas id="peC" width="1200" height="900"></canvas></div>
+<div class="pv" id="pv" role="dialog" aria-label="구름 사진" aria-modal="true">
+  <div class="pvbg" data-a="close"></div>
+  <button class="pvnav prev" data-a="prev" aria-label="이전 사진">‹</button>
+  <div class="pvwrap">
+  <figure class="polar" id="pvf">
+    <img id="pvimg" alt="">
+    <figcaption><input id="pvt" readonly maxlength="30" aria-label="사진 이름" placeholder="제목 없음"><small id="pvd"></small></figcaption>
+  </figure>
+    <div class="pvbar" id="pvbar">
+      <div class="tools">
+        <button data-a="cloud" title="이 구름 하늘에 띄우기" aria-label="이 구름 하늘에 띄우기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 9.1 4.5 4.5 0 0 0 7 18z"/></svg><span>띄우기</span></button>
+        <button data-a="redo" title="사진 다시 꾸미기" aria-label="사진 다시 꾸미기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M4 21c2 0 3-1 3-2.5"/></svg><span>꾸미기</span></button>
+        <button data-a="edit" title="이름 바꾸기" aria-label="이름 바꾸기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg><span>이름</span></button>
+        <button data-a="dl" title="사진 내려받기" aria-label="사진 내려받기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg><span>저장</span></button>
+        <button data-a="del" title="사진 지우기" aria-label="사진 지우기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg><span>지우기</span></button>
+      </div>
+      <div class="ask">이 사진을 지울까요?<button class="danger" data-a="delyes">지우기</button><button data-a="delno">취소</button></div>
+    </div>
+  </div>
+  <button class="pvnav next" data-a="next" aria-label="다음 사진">›</button>
+</div>
+
+
+<script src="js/app.js"></script>
+</body>
+</html>
