@@ -73,10 +73,10 @@ try{const b=JSON.parse(localStorage.getItem('sky:bg')||'null'),n=new Date(),m=n.
 <div class="place glass ui" id="placeBox" role="dialog" aria-label="지역 바꾸기">
   <p class="ptitle">어느 하늘을 볼까요?</p>
     <div class="line"><div class="search"><input id="q" placeholder="예: 부산, 강릉" autocomplete="off" aria-label="지역 이름" enterkeyhint="search"><button id="go" aria-label="찾기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></button></div><button class="glass" id="me">내 위치</button></div>
-    <div class="line"><button class="glass" id="live">실제 날씨 적용</button></div>
     <p class="msg" id="msg" aria-live="polite"></p>
 </div>
 <div class="sheet glass ui" id="sheet" role="dialog" aria-label="설정">
+  <div class="row"><button class="glass live" id="live" title="실제 날씨로 되돌리기" aria-label="실제 날씨로 되돌리기">↺ 실제 날씨</button></div>
   <div class="row"><label for="cv">구름 양 <output id="cvo"></output></label><input type="range" id="cv" min="0" max="100"></div>
   <div class="row"><label for="ws">바람 세기 <output id="wso"></output></label><input type="range" id="ws" min="0" max="15" step="0.5"></div>
   <div class="row"><label for="wd">바람 방향 <output id="wdo"></output></label><input type="range" id="wd" min="0" max="359"></div>
@@ -89,7 +89,7 @@ try{const b=JSON.parse(localStorage.getItem('sky:bg')||'null'),n=new Date(),m=n.
   <div class="row"><span>나뭇가지</span>
     <div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))" id="treeSeg"><button class="glass" data-v="1">보이기</button><button class="glass" data-v="0">숨기기</button></div>
   </div>
-  <p class="note" id="note">구름 양·바람은 <a href="https://open-meteo.com/">Open-Meteo</a> 실시간 날씨에서 가져와요. 슬라이더를 움직이면 직접 고른 값으로 바뀌어요. 다시 실제 날씨로 보려면 왼쪽 아래 지역 카드에서 '실제 날씨 적용'.</p>
+  <p class="note" id="note">구름 양·바람은 <a href="https://open-meteo.com/">Open-Meteo</a> 실시간 날씨에서 가져와요. 슬라이더를 움직이면 직접 고른 값으로 바뀌어요. 다시 실제 날씨로 보려면 맨 위 '↺ 실제 날씨'.</p>
 </div>
 
 <div class="dex glass" id="dex" role="dialog" aria-label="하늘 도감">

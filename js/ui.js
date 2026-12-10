@@ -1,5 +1,7 @@
 /* 구름멍 — 화면 표시와 조작(설정 패널·버튼·지역 카드) */
 /* ---------- 화면 표시와 조작 ---------- */
+// 지금 하늘이 실제 날씨 그대로인지(직접 바꾼 게 하나도 없는지)
+const isLive=()=>S.live&&S.time==='auto'&&!S.sceneL&&S.sceneW==='auto'&&S.sceneS==='auto'&&!(typeof nightOn!=='undefined'&&nightOn.size);
 function sync(){
   const cvv=noCloud()?0:Math.round(S.cover);$('cv').value=cvv;$('ws').value=S.wind;$('wd').value=Math.round(S.dir);$('sp').value=S.mult;
   $('cvo').textContent=cvv+'%';$('wso').textContent=(+S.wind).toFixed(1)+' m/s';
@@ -7,6 +9,7 @@ function sync(){
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.t===S.time);
   for(const b of $('treeSeg').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===S.tree);
   document.body.classList.toggle('notree',!S.tree);
+  const lv=isLive();$('live').classList.toggle('dim',lv);$('live').textContent=lv?'✓ 실제 날씨':'↺ 실제 날씨';   // 이미 실제 날씨면 흐리게, 직접 바꿨으면 진하게
   $('vol').value=A.vol;$('volo').textContent=Math.round(A.vol*100)+'%';$('vfx').value=A.vfx;$('vfxo').textContent=Math.round(A.vfx*100)+'%';
 }
 function info(){
@@ -29,11 +32,11 @@ $('seg').addEventListener('click',e=>{const t=e.target.closest('button')?.datase
 $('treeSeg').addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(v==null)return;S.tree=v==='1';store.set('tree',S.tree);sync()});
 $('go').addEventListener('click',find);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')find()});
-$('live').addEventListener('click',()=>{   // 실제 날씨 적용: 실시간 구름·바람 + 날씨·계절 풍경을 자동(지금 실제 날씨·계절)으로
+$('live').addEventListener('click',()=>{   // ↺ 실제 날씨(설정 맨 위): 직접 바꾼 구름·바람·시간대·풍경을 모두 지금 실제 날씨로 되돌림
   if(S.sceneL)setL(null,true);for(const id of[...nightOn])setNight(id,false);S.time='auto';   // 실제 날씨가 최우선: 하늘빛·밤 친구들(오로라·별똥별·반딧불이) 모두 끔
  store.set('time','auto');store.set('timePrev',null);   // 하늘빛은 끄고, 시간대도 지금 실제 낮·밤으로
   S.sceneW='auto';S.sceneS='auto';saveFx();sync();drawSky();applyScene();liveWeather();
-  openPlace(false);msg('불러오는 중…');load(true).then(()=>{if(!S.err)toast('실제 날씨를 적용했어요 · 날씨·계절·시간대 자동')})});
+  load(true).then(()=>{sync();toast(S.err?'실시간 날씨를 불러오지 못했어요':'실제 날씨로 되돌렸어요 · 날씨·계절·시간대 자동')})});
 // 좌표 → 동네 주소(BigDataCloud 무료 역지오코딩: 키 없이 브라우저에서 '지금 기기 위치'로만 쓰는 용도)
 async function addrOf(lat,lon){
   try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ko`);
@@ -62,7 +65,7 @@ placeCard.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.prev
 placeBox.addEventListener('click',e=>e.stopPropagation());
 document.addEventListener('click',()=>openPlace(false));
 addEventListener('resize',()=>{if(placeBox.classList.contains('open')){const r=placeCard.getBoundingClientRect();placeBox.style.bottom=(innerHeight-r.top+10)+'px';placeBox.style.width=r.width+'px'}});
-function openSheet(on){if(on)openPlace(false);sheet.classList.toggle('open',on);$('adj').setAttribute('aria-expanded',on);$('adj').classList.toggle('on',on)}
+function openSheet(on){if(on){openPlace(false);sync()}sheet.classList.toggle('open',on);$('adj').setAttribute('aria-expanded',on);$('adj').classList.toggle('on',on)}
 $('adj').addEventListener('click',e=>{e.stopPropagation();openSheet(!sheet.classList.contains('open'))});
 $('hid').addEventListener('click',e=>{e.stopPropagation();openSheet(false);document.body.classList.add('hide')});
 sheet.addEventListener('click',e=>e.stopPropagation());
