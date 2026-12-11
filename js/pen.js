@@ -79,7 +79,7 @@ function bakeInk(G){if(!G.strokes.length)return;
 function attachInk(G){if(!G.strokes.length)return;let sx=0,sy=0,n=0;for(const s of G.strokes)for(let i=0;i<s.p.length;i+=2){sx+=s.p[i];sy+=s.p[i+1];n++}sx/=n;sy/=n;
   let best=null;for(const o of clouds){const p=proj(o.X,o.Y,LAY[o.li].h);if(!p)continue;const w=o.size*p.s;if(Math.abs(sx-p.x)<w*.45&&Math.abs(sy-p.y)<w*.33&&(!best||p.z<best[1]))best=[o,p.z,p]}
   if(best)G.f={o:best[0],p0:[best[2].x,best[2].y]};else{const T=unproj(sx,sy,LAY[0].h)||[0,1,1];G.f={X:T[0],Y:T[1],dx:0,dy:0,p0:[sx,sy]}}}
-function setPen(on){penOn=on;document.body.classList.toggle('pen',on);$('pen').setAttribute('aria-pressed',on);$('pen').textContent='꾸미기';if(!on)closeFrame();penCursor();
+function setPen(on){penOn=on;ambDuck();document.body.classList.toggle('pen',on);$('pen').setAttribute('aria-pressed',on);$('pen').textContent='꾸미기';if(!on)closeFrame();penCursor();
   if(on){ink=mkInk();ink.mask=undefined;wantMask=true;actors.push(ink);toast('하늘이 잠깐 멈췄어요. 구름 위에 꾸며 보고 찰칵!');wake()}
   else if(ink){const G=ink;ink=null;bakeInk(G);attachInk(G);if(!G.strokes.length)G.end=0}}
 $('pen').addEventListener('click',()=>setPen(!penOn));

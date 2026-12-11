@@ -36,14 +36,14 @@ function photoCloudLayer(src,mask,strokes){const G=4,gw=300,gh=225;
   if(x1<0)return null;x0=Math.max(0,x0-4);y0=Math.max(0,y0-4);x1=Math.min(1200,x1+6);y1=Math.min(900,y1+6);
   const[o,og]=canvas(x1-x0,y1-y0);og.drawImage(c,-x0,-y0);return{c:o,box:[x0,y0,x1,y1]}}
 async function openEdit(ph){const base=await createImageBitmap(ph.base||ph.img),mask=await photoMask(base,ph);
-  Object.assign(pe,{on:true,ph,base,mask,strokes:JSON.parse(JSON.stringify(ph.edits||[])),dirty:true,cur:null});
+  Object.assign(pe,{on:true,ph,base,mask,strokes:JSON.parse(JSON.stringify(ph.edits||[])),dirty:true,cur:null});ambDuck();
   closePhoto();$('pe').classList.add('open');document.body.classList.add('pedit');
   $('penShot').hidden=$('penDone').hidden=true;$('peSave').hidden=$('peCancel').hidden=false;penCursor();peDraw();
   toast('다시 꾸며 보세요 · 크레파스는 구름 안에만 칠해져요')}
 function peRender(g){g.drawImage(pe.base,0,0,1200,900);if(pe.dirty){pe.cv=crayonLayer(pe.strokes,1200,900,1,pe.mask);pe.dirty=false}
   drawCrayon(g,pe.cv,0,0,1200,900);penLines(g,pe.strokes)}
 function peDraw(){const g=$('peC').getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,1200,900);peRender(g)}
-function closeEdit(reopen){pe.on=false;$('pe').classList.remove('open');document.body.classList.remove('pedit');$('penShot').hidden=$('penDone').hidden=false;$('peSave').hidden=$('peCancel').hidden=true;
+function closeEdit(reopen){pe.on=false;ambDuck();$('pe').classList.remove('open');document.body.classList.remove('pedit');$('penShot').hidden=$('penDone').hidden=false;$('peSave').hidden=$('peCancel').hidden=true;
   togglePP(false);const ph=pe.ph;pe.base=pe.mask=pe.cv=null;if(reopen&&ph)openPhoto(ph)}
 {const C=$('peC'),pt=e=>{const r=C.getBoundingClientRect();return[(e.clientX-r.left)*1200/r.width,(e.clientY-r.top)*900/r.height,1200/r.width]};
   C.addEventListener('pointerdown',e=>{if(!pe.on)return;C.setPointerCapture(e.pointerId);const[x,y,k]=pt(e);pe.cur={c:penCol,w:penW*k,k:penK,a:penA,p:[x,y]};pe.strokes.push(pe.cur);if(penK==='c')pe.dirty=true;peDraw()});

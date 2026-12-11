@@ -13,7 +13,7 @@ function audioInit(){
   const white=noise(ctx,false),brown=noise(ctx,true);
   const lim=ctx.createDynamicsCompressor();lim.threshold.value=-8;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.25;lim.connect(ctx.destination); // 크게 키워도 찢어지지 않게
   const master=ctx.createGain();master.gain.value=0;master.connect(lim);              // 소리 켜기/끄기
-  const amb=ctx.createGain(),fx=ctx.createGain();amb.gain.value=A.vol;fx.gain.value=A.vfx;amb.connect(master);fx.connect(master); // 배경 소리 / 효과음 따로
+  const amb=ctx.createGain(),fx=ctx.createGain();amb.gain.value=ambTarget();fx.gain.value=A.vfx;amb.connect(master);fx.connect(master); // 배경 소리 / 효과음 따로
   const loop=buf=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;s.start();return s};
   const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=400;      // 낮게 웅웅대는 바람
   const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=1.2; // 쉬이익 공기 소리
@@ -59,7 +59,10 @@ async function sound(on){
   $('snd').classList.toggle('on',A.on);$('snd').setAttribute('aria-pressed',A.on);
 }
 $('snd').addEventListener('click',e=>{e.stopPropagation();sound(!A.on)});
-$('vol').addEventListener('input',()=>{A.vol=+$('vol').value;store.set('vol',A.vol);sync();if(A.ctx)A.amb.gain.setTargetAtTime(A.vol,A.ctx.currentTime,.1)});
+$('vol').addEventListener('input',()=>{A.vol=+$('vol').value;store.set('vol',A.vol);sync();ambDuck(.1)});
+// 꾸미는 동안(펜·크레파스, 사진 다시 꾸미기)은 배경 소리(바람·풀잎·빗소리)를 잠깐 멈춤. 효과음은 그대로
+const ambTarget=()=>(typeof penOn!=='undefined'&&penOn)||(typeof pe!=='undefined'&&pe.on)?0:A.vol;
+function ambDuck(t=.4){if(A.ctx)A.amb.gain.setTargetAtTime(ambTarget(),A.ctx.currentTime,t)}
 $('vfx').addEventListener('input',()=>{A.vfx=+$('vfx').value;store.set('vfx',A.vfx);sync();if(A.ctx)A.fx.gain.setTargetAtTime(A.vfx,A.ctx.currentTime,.1)});
 document.addEventListener('visibilitychange',()=>{if(!A.ctx)return;if(document.hidden)A.ctx.suspend();else if(A.on)A.ctx.resume()});
 setInterval(audioTick,120);
