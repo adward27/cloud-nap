@@ -25,7 +25,7 @@ let SHOTX=1;   // 찰칵하는 순간만 1보다 커짐(고해상도로 한 장 
 const baseDPR=()=>Math.min(devicePixelRatio||1,2);
 function resize(){
   DPR=baseDPR()*SHOTX;W=innerWidth;H=innerHeight;VM=Math.max(1,Math.min(W,H));
-  F=(Math.min(H,W*1.25)/2)/Math.tan(FOV/2); // 세로 화면에선 구름이 너무 커지지 않게
+  F=(Math.min(H,W*(H>W?.85:1.25))/2)/Math.tan(FOV/2); // 세로 화면(휴대폰)은 더 넓게 보여서 구름이 너무 크지 않고 여러 개 보이게
   for(const c of[sky,cl]){c.width=Math.round(W*DPR);c.height=Math.round(H*DPR)}
   sx.setTransform(DPR,0,0,DPR,0,0);cx.setTransform(DPR,0,0,DPR,0,0);
   drawSky();
