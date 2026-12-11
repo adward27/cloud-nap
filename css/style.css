@@ -58,6 +58,7 @@ body.pen .penbar{display:flex}body.pen .btns{display:none}   /* 펜 쓰는 동�
 .polar input{width:min(300px,52vw);min-width:0;text-align:center;font:400 21px/1.2 Jua,'Gowun Dodum',sans-serif;color:#5a554f;background:transparent;border:0;border-bottom:1px dashed transparent;padding:2px 0;outline:none}
 .polar input:not([readonly]){border-bottom-color:rgba(58,53,48,.4)}
 .polar small{justify-self:end;font:400 14px/1 Jua,'Gowun Dodum',sans-serif;color:#9a958d;white-space:nowrap}
+@media(max-width:600px){.polar figcaption{grid-template-columns:1fr;justify-items:center;gap:6px;padding-top:12px}.polar figcaption::before{display:none}.polar input{width:100%}.polar small{justify-self:center;font-size:12px}}   /* 좁은 화면: 제목 아래에 날짜(겹치지 않게) */
 .pvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:1;min-height:0;width:44px;height:44px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;display:grid;place-items:center}
 .pvnav.prev{left:max(10px,calc(50% - min(560px,calc(100vw - 72px))/2 - 58px))}.pvnav.next{right:max(10px,calc(50% - min(560px,calc(100vw - 72px))/2 - 58px))}
 .pvnav[hidden]{display:none}
