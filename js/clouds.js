@@ -51,19 +51,23 @@ function cloudTex(cw,chh,mask,o={}){
     // 2) 가장자리: 작은 덩어리를 바깥으로 살짝 밀어서 몽글몽글(위쪽은 더 많이 = 햇빛 받는 뭉게뭉게)
     for(const[x,y,d,ix,iy]of pts){if(d>3.2)continue;const[nx,ny]=nrm(ix,iy);if(R()>(ny<0?.75:.45))continue;
       const r=(1.6+R()*2.4)*u*(o.small??1),push=r*(.25+.35*R());puff2(g,X(x)+nx*push,fl(Y(y)+ny*push,r),r,.62*a0)}
-    // 3) 명암: 위는 밝게, 아래는 회청색 그늘
+    // 3) 명암: 햇빛은 왼쪽 위에서. 위는 밝게, 아래는 회청색 그늘(빛 개선 '중간 세기')
     g.globalCompositeOperation='source-atop';
     const bg=g.createLinearGradient(0,Y(minY),0,Y(maxY)),sd=o.shade??1;
-    bg.addColorStop(0,'rgba(255,255,255,.2)');bg.addColorStop(.5,'rgba(255,255,255,0)');
-    bg.addColorStop(.85,`rgba(118,130,154,${.18*sd})`);bg.addColorStop(1,`rgba(100,112,138,${.32*sd})`);
+    bg.addColorStop(0,'rgba(255,253,246,.25)');bg.addColorStop(.48,'rgba(255,255,255,0)');
+    bg.addColorStop(.8,`rgba(120,132,160,${.2*sd})`);bg.addColorStop(1,`rgba(88,100,130,${.4*sd})`);
     g.fillStyle=bg;g.fillRect(0,0,w,h);
-    // 4) 뭉게뭉게 결: 두꺼운 곳 여기저기 '밝은 볼록 + 그 아래 그늘'을 겹쳐 콜리플라워 질감
+    const dg=g.createLinearGradient(0,0,w,h);dg.addColorStop(0,'rgba(255,252,240,.08)');dg.addColorStop(.55,'rgba(255,255,255,0)');dg.addColorStop(1,`rgba(96,108,138,${.08*sd})`);
+    g.fillStyle=dg;g.fillRect(0,0,w,h);
+    // 4) 뭉게뭉게 결: 덩어리마다 '왼쪽 위 밝은 볼록 + 오른쪽 아래 그늘'을 겹쳐 입체감
     const thick=pts.filter(p=>p[2]>3);
-    for(let i=0;i<Math.min(26,thick.length/4);i++){const[x,y,d]=thick[R()*thick.length|0],r=Math.min(d,10)*u*(.8+.5*R());
-      let gr=g.createRadialGradient(X(x),Y(y)+r*.45,0,X(x),Y(y)+r*.45,r);gr.addColorStop(0,`rgba(118,130,154,${.13*sd})`);gr.addColorStop(1,'rgba(118,130,154,0)');
-      g.fillStyle=gr;g.fillRect(0,0,w,h);
-      gr=g.createRadialGradient(X(x),Y(y)-r*.25,0,X(x),Y(y)-r*.25,r*.75);gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
-      g.fillStyle=gr;g.fillRect(0,0,w,h)}
+    const lobe=(x,y,r)=>{let gr=g.createRadialGradient(X(x)+r*.35,Y(y)+r*.6,r*.2,X(x)+r*.35,Y(y)+r*.6,r*1.1);
+        gr.addColorStop(0,`rgba(100,112,142,${.15*sd})`);gr.addColorStop(1,'rgba(100,112,142,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+        gr=g.createRadialGradient(X(x)-r*.25,Y(y)-r*.3,0,X(x)-r*.25,Y(y)-r*.3,r*.85);gr.addColorStop(0,'rgba(255,254,246,.26)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)};
+    for(let i=0;i<Math.min(33,thick.length/4);i++){const[x,y,d]=thick[R()*thick.length|0];lobe(x,y,Math.min(d,11)*u*(.75+.55*R()))}
+    // 5) 윗가장자리 은빛 테(햇빛 받는 쪽)
+    for(const[x,y,d,ix,iy]of pts){if(d>2.2)continue;const[nx,ny]=nrm(ix,iy);if(ny>-.35||R()>.45)continue;
+      const gr=g.createRadialGradient(X(x),Y(y),0,X(x),Y(y),2.6*u);gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(X(x)-3*u,Y(y)-3*u,6*u,6*u)}
     if(o.deco)o.deco(g,u);
     g.globalCompositeOperation='source-over';
   },o.k??.46);
