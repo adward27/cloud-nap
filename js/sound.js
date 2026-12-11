@@ -2,6 +2,8 @@
 /* ---------- 소리: 음원 파일 없이 Web Audio로 바람·풀잎 소리 합성 ----------
    소리 크기·강약 = 풍속과 돌풍, 좌우 위치 = 풍향(서풍이면 왼쪽에서 불어옴) */
 const LOUD=2.4;   // ★ 전체 소리 키우기 배율(예전 1). 더 크게 하려면 3 정도까지
+// 휴대폰 스피커는 낮은 소리(웅웅대는 바람)를 거의 못 내서, 휴대폰에선 '쉬이익' 공기 소리를 키우고 음을 조금 올림
+const MOBILE=matchMedia('(pointer:coarse)').matches,MB=MOBILE?{loud:1.35,air:2.6,up:260,grain:1.7}:{loud:1,air:1,up:0,grain:1};
 const A={ctx:null,on:false,vol:store.get('vol',.6),vfx:store.get('vfx',.7)};   // vol: 배경 소리, vfx: 효과음
 function noise(ctx,brown){
   const n=ctx.sampleRate*4,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0;
@@ -30,7 +32,7 @@ function grain(kind,lvl){ // 짧은 부스럭 한 번
   s.buffer=A.white;
   if(kind==='leaf'){f.type='highpass';f.frequency.value=3500+Math.random()*2500}
   else{f.type='bandpass';f.frequency.value=1600+Math.random()*1800;f.Q.value=.8}
-  const atk=.04+Math.random()*.15,dec=.25+Math.random()*(kind==='leaf'?.5:.9),pk=(kind==='leaf'?.04:.06)*(.5+Math.random()*.5)*lvl;
+  const atk=.04+Math.random()*.15,dec=.25+Math.random()*(kind==='leaf'?.5:.9),pk=(kind==='leaf'?.04:.06)*(.5+Math.random()*.5)*lvl*MB.grain;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+dec);
   s.connect(f).connect(g);let out=g;
   if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=kind==='leaf'?.4+Math.random()*.5:Math.random()*1.6-.8;g.connect(p);out=p}
@@ -42,9 +44,9 @@ function audioTick(){
   const depth=clamp((gu-sp)/Math.max(sp,1),.2,1);                 // 돌풍이 셀수록 강약 차이가 큼
   const lvl=clamp(.12+sp/14,.12,.75)*(1-depth*.3+depth*.3*g);     // 잔잔하게: 전체 크기와 출렁임 폭을 줄임
   A.wg.gain.setTargetAtTime(lvl*.32,t,.8);
-  A.ag.gain.setTargetAtTime(lvl*.1*(.5+g*.5),t,.8);
-  A.bp.frequency.setTargetAtTime(260+g*300+sp*20,t,.8);
-  A.lp.frequency.setTargetAtTime(200+g*150+sp*12,t,.8);
+  A.ag.gain.setTargetAtTime(lvl*.1*MB.air*(.5+g*.5),t,.8);
+  A.bp.frequency.setTargetAtTime(260+MB.up+g*300+sp*20,t,.8);
+  A.lp.frequency.setTargetAtTime(200+MB.up*.5+g*150+sp*12,t,.8);
   if(A.pan)A.pan.pan.setTargetAtTime(Math.sin(S.dir*D)*.5,t,1);
   const rate=(.25+sp*.18)*(.4+g*1.2);                              // 바람이 셀 때 더 자주 부스럭
   if(Math.random()<rate*.07)grain('grass',lvl);
@@ -54,7 +56,7 @@ async function sound(on){
   try{
     if(on&&!A.ctx)audioInit();
     if(on)loadSfx();
-    if(A.ctx){A.on=on;if(on)await A.ctx.resume();A.master.gain.setTargetAtTime(on?LOUD:0,A.ctx.currentTime,.8)}
+    if(A.ctx){A.on=on;if(on)await A.ctx.resume();A.master.gain.setTargetAtTime(on?LOUD*MB.loud:0,A.ctx.currentTime,.8)}
   }catch(e){A.on=false;note('이 화면에서는 소리를 재생할 수 없어요.')}
   $('snd').classList.toggle('on',A.on);$('snd').setAttribute('aria-pressed',A.on);
 }
